@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SolidVNC-Commercial
+#
+# Publish the packages of this run as the release "latest". Refer to
+# docs/latest-builds.md.
+name: Publish the latest build
+description: Replace the release "latest" with the packages of this run.
+inputs:
+  version:
+    description: The version in the file names. The action removes it, thus the links stay the same.
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v8
+      with:
+        pattern: package-*
+        merge-multiple: true
+        path: latest-build
+    - name: Prepare the files
+      shell: bash
+      run: '"$GITHUB_ACTION_PATH/prepare.sh" latest-build "$VERSION"'
+      env:
+        VERSION: ${{ inputs.version }}
+    # This shows that GitHub made the files from this source.
+    - uses: actions/attest-build-provenance@v4
+      with:
+        subject-path: latest-build/*
+    - name: Publish the files
+      shell: bash
+      run: '"$GITHUB_ACTION_PATH/publish.sh" latest-build'
+      env:
+        GH_TOKEN: ${{ github.token }}

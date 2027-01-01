@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SolidVNC-Commercial
+#
+# Test the shared action when it changes.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths: [publish-latest/**, tests/**, .github/**]
+  pull_request:
+    paths: [publish-latest/**, tests/**, .github/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck publish-latest/*.sh tests/*.sh
+      - run: tests/publish-latest.sh

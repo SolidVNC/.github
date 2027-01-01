@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SolidVNC-Commercial
+"""A small copy of "gh api" for the tests. The file $STATE keeps the releases and the tags."""
+import json
+import os
+import re
+import subprocess
+import sys
+
+
+def parse(arguments):
+    """Get the method, the address, the fields and the options from the command line."""
+    method, address, fields, options = None, None, {}, {}
+    items = iter(arguments)
+    for item in items:
+        if item == "-X":
+            method = next(items)
+        elif item in ("-f", "-F"):
+            name, value = next(items).split("=", 1)
+            fields[name] = json.loads(value) if item == "-F" else value
+        elif item in ("--jq", "--input", "-H"):
+            options[item] = next(items)
+        elif item != "--silent":
+            address = item
+    return method or ("POST" if fields or "--input" in options else "GET"), address, fields, options
+
+
+def answer(state, method, address, fields, options):
+    """Change the state as GitHub does, and return the answer."""
+    path = address.split("/", 6)[-1] if address.startswith("https://") else address.split("/", 3)[-1]
+    releases = state["releases"]
+    if path.startswith("git/matching-refs/"):
+        return [{"ref": "refs/tags/" + name, "object": {"sha": sha}} for name, sha in state["tags"].items()]
+    if path.startswith("compare/"):
+        old, new = (state["commits"].index(sha) for sha in path[8:].split("..."))
+        return {"status": "identical" if old == new else "ahead" if new > old else "behind"}
+    if method == "DELETE" and path.startswith("git/refs/tags/"):
+        del state["tags"][path[14:]]
+        return None
+    if method == "POST" and path == "releases":
+        state["next"] += 1
+        releases.append({"id": state["next"], "assets": [], **fields})
+        return releases[-1]
+    if method == "GET":
+        return releases
+    release = next(r for r in releases if r["id"] == int(re.match(r"releases/(\d+)", path)[1]))
+    if method == "POST":
+        if state.get("fail_upload"):
+            sys.exit("gh: the upload failed")
+        assert os.path.getsize(options["--input"]) > 0
+        release["assets"].append(path.split("name=")[1])
+    elif method == "DELETE":
+        releases.remove(release)
+        return None
+    else:
+        release.update(fields)
+        state["tags"].setdefault(release["tag_name"], release["target_commitish"])
+        release["html_url"] = "https://example.com/" + release["tag_name"]
+    return release
+
+
+def main():
+    """Do one command."""
+    with open(os.environ["STATE"], encoding="utf-8") as file:
+        state = json.load(file)
+    method, address, fields, options = parse(sys.argv[2:])
+    result = answer(state, method, address, fields, options)
+    with open(os.environ["STATE"], "w", encoding="utf-8") as file:
+        json.dump(state, file)
+    if "--jq" in options:
+        subprocess.run(["jq", "-r", options["--jq"]], input=json.dumps(result), text=True, check=True)
+
+
+main()
