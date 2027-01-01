@@ -3,6 +3,8 @@
   <img src="logo-light.svg" alt="SolidVNC" width="420">
 </picture>
 
+[![maintained by Neo-Desktop](https://raw.githubusercontent.com/Neo-Desktop/Neo-Desktop/main/brand/neo-desktop-tag.svg)](https://github.com/Neo-Desktop)
+
 SolidVNC is a remote desktop for old and new computers. See and control another computer from your own, or share the one in front of you.
 
 **Connect to what you have.** The client opens VNC, RDP (Windows Remote Desktop) and Citrix connections. It is for Windows, macOS, Linux and DOS. RDP needs macOS, Linux, or Windows XP or later.
