@@ -9,7 +9,7 @@ SolidVNC is a remote desktop for old and new computers. See and control another 
 
 **Connect to what you have.** The client opens VNC, RDP (Windows Remote Desktop) and Citrix connections. It is for Windows 95 to 11, Macs from System 7 to macOS, Linux and DOS.
 
-**Take it with you.** The app for iPhone, iPad and Android opens VNC and Citrix connections.
+**Take it with you.** The app for iPhone, iPad and Android opens the same three connections.
 
 **Share your computer.** The server is for Windows, macOS and Linux. It also works with other VNC programs. With the SolidVNC client, you can also chat, send files, hear the sound and print on your own printer.
 
